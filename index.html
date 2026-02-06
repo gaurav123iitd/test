@@ -9,6 +9,38 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
 
   <style>
+    #laptopOnly {
+  position: fixed;
+  inset: 0;
+  display: none;
+  place-items: center;
+  background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+  z-index: 10000;
+  padding: 24px;
+  text-align: center;
+}
+
+#laptopOnly .box {
+  width: min(520px, 92vw);
+  background: var(--card);
+  backdrop-filter: blur(10px);
+  border-radius: 22px;
+  padding: 22px 18px;
+  box-shadow: 0 18px 60px rgba(0,0,0,.15);
+}
+
+#laptopOnly h2 {
+  margin: 0 0 8px;
+  font-size: 28px;
+}
+
+#laptopOnly p {
+  margin: 0;
+  opacity: 0.8;
+  font-size: 16px;
+}
+
+    
     :root {
       --bg1: #ffd6e7;
       --bg2: #ffeef6;
@@ -130,6 +162,12 @@
 </head>
 
 <body>
+  <div id="laptopOnly">
+  <div class="box">
+    <h2>One tiny request 💻</h2>
+    <p>Open this on your laptop for the full experience 🙂</p>
+  </div>
+</div>
   <canvas id="confettiCanvas"></canvas>
 
   <main class="card">
@@ -192,6 +230,28 @@
   </main>
 
   <script>
+    /* ---------- LAPTOP ONLY GATE ---------- */
+const laptopOnly = document.getElementById("laptopOnly");
+
+// Treat small screens OR coarse pointer (most phones) as "mobile"
+function isMobileish() {
+  return window.matchMedia("(max-width: 900px)").matches ||
+         window.matchMedia("(pointer: coarse)").matches;
+}
+
+function applyGate() {
+  const gate = isMobileish();
+
+  // Hide/show the surprise content
+  document.querySelector("main.card").style.display = gate ? "none" : "block";
+
+  // Show/hide the laptop-only overlay
+  laptopOnly.style.display = gate ? "grid" : "none";
+}
+
+applyGate();
+window.addEventListener("resize", applyGate);
+window.addEventListener("orientationchange", () => setTimeout(applyGate, 150));
     const zone = document.getElementById("zone");
     const yesBtn = document.getElementById("yesBtn");
     const noBtn = document.getElementById("noBtn");
